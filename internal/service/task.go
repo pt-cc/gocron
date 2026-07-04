@@ -11,13 +11,13 @@ import (
 	"github.com/ouqiang/goutil"
 
 	"github.com/jakecoffman/cron"
-	"github.com/ouqiang/gocron/internal/models"
-	"github.com/ouqiang/gocron/internal/modules/app"
-	"github.com/ouqiang/gocron/internal/modules/httpclient"
-	"github.com/ouqiang/gocron/internal/modules/logger"
-	"github.com/ouqiang/gocron/internal/modules/notify"
-	rpcClient "github.com/ouqiang/gocron/internal/modules/rpc/client"
-	pb "github.com/ouqiang/gocron/internal/modules/rpc/proto"
+	"github.com/pt-cc/gocron/internal/models"
+	"github.com/pt-cc/gocron/internal/modules/app"
+	"github.com/pt-cc/gocron/internal/modules/httpclient"
+	"github.com/pt-cc/gocron/internal/modules/logger"
+	"github.com/pt-cc/gocron/internal/modules/notify"
+	rpcClient "github.com/pt-cc/gocron/internal/modules/rpc/client"
+	pb "github.com/pt-cc/gocron/internal/modules/rpc/proto"
 )
 
 var (
@@ -231,9 +231,9 @@ func (h *HTTPHandler) Run(taskModel models.Task, taskUniqueId int64) (result str
 		}
 		resp = httpclient.PostParams(taskModel.Command, params, taskModel.Timeout)
 	}
-	// 返回状态码非200，均为失败
-	if resp.StatusCode != http.StatusOK {
-		return resp.Body, fmt.Errorf("HTTP状态码非200-->%d", resp.StatusCode)
+	// 返回状态码非2xx，均为失败 (teams等webhook成功时返回202)
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
+		return resp.Body, fmt.Errorf("HTTP状态码非2xx-->%d", resp.StatusCode)
 	}
 
 	return resp.Body, err
@@ -456,7 +456,7 @@ func SendNotification(taskModel models.Task, taskResult TaskResult) {
 		"output":           taskResult.Result,
 		"status":           statusName,
 		"task_id":          taskModel.Id,
-		"remark":  			taskModel.Remark,
+		"remark":           taskModel.Remark,
 	}
 	notify.Push(msg)
 }

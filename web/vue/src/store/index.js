@@ -6,7 +6,9 @@ vue.use(vuex)
 export default new vuex.Store({
   state: {
     hiddenNavMenu: false,
-    user: userStorage.get()
+    user: userStorage.get(),
+    // 登录认证开关, null表示尚未从服务端获取
+    authEnabled: null
   },
   getters: {
     user (state) {
@@ -14,6 +16,9 @@ export default new vuex.Store({
     },
     login (state) {
       return state.user.token !== ''
+    },
+    authEnabled (state) {
+      return state.authEnabled
     }
   },
   mutations: {
@@ -33,6 +38,18 @@ export default new vuex.Store({
     logout (state) {
       userStorage.clear()
       state.user = userStorage.get()
+    },
+    setAuthEnabled (state, enabled) {
+      state.authEnabled = enabled
+    },
+    // 登录认证关闭时, 以虚拟管理员身份访问(不写入本地存储)
+    setVirtualAdmin (state) {
+      state.user = {
+        token: '',
+        uid: 0,
+        username: 'admin',
+        isAdmin: true
+      }
     }
   }
 })

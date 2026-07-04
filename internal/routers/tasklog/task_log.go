@@ -3,11 +3,11 @@ package tasklog
 // 任务日志
 
 import (
-	"github.com/ouqiang/gocron/internal/models"
-	"github.com/ouqiang/gocron/internal/modules/logger"
-	"github.com/ouqiang/gocron/internal/modules/utils"
-	"github.com/ouqiang/gocron/internal/routers/base"
-	"github.com/ouqiang/gocron/internal/service"
+	"github.com/pt-cc/gocron/internal/models"
+	"github.com/pt-cc/gocron/internal/modules/logger"
+	"github.com/pt-cc/gocron/internal/modules/utils"
+	"github.com/pt-cc/gocron/internal/routers/base"
+	"github.com/pt-cc/gocron/internal/service"
 	"gopkg.in/macaron.v1"
 )
 
@@ -36,7 +36,8 @@ func Clear(ctx *macaron.Context) string {
 	_, err := taskLogModel.Clear()
 	json := utils.JsonResponse{}
 	if err != nil {
-		return json.CommonFailure(utils.FailureContent)
+		logger.Error("清空任务日志失败-", err)
+		return json.CommonFailure(utils.FailureContent, err)
 	}
 
 	return json.Success(utils.SuccessContent, nil)

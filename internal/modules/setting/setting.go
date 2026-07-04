@@ -3,8 +3,8 @@ package setting
 import (
 	"errors"
 
-	"github.com/ouqiang/gocron/internal/modules/logger"
-	"github.com/ouqiang/gocron/internal/modules/utils"
+	"github.com/pt-cc/gocron/internal/modules/logger"
+	"github.com/pt-cc/gocron/internal/modules/utils"
 	"gopkg.in/ini.v1"
 )
 
@@ -36,6 +36,7 @@ type Setting struct {
 
 	ConcurrencyQueue int
 	AuthSecret       string
+	AuthEnabled      bool
 }
 
 // 读取配置
@@ -69,6 +70,8 @@ func Read(filename string) (*Setting, error) {
 	if s.AuthSecret == "" {
 		s.AuthSecret = utils.RandAuthToken()
 	}
+	// 登录认证开关, 关闭后无需登录即可访问, 以管理员身份操作
+	s.AuthEnabled = section.Key("auth_enabled").MustBool(true)
 
 	s.EnableTLS = section.Key("enable_tls").MustBool(false)
 	s.CAFile = section.Key("ca_file").MustString("")

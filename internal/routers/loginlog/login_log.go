@@ -1,10 +1,10 @@
 package loginlog
 
 import (
-	"github.com/ouqiang/gocron/internal/models"
-	"github.com/ouqiang/gocron/internal/modules/logger"
-	"github.com/ouqiang/gocron/internal/modules/utils"
-	"github.com/ouqiang/gocron/internal/routers/base"
+	"github.com/pt-cc/gocron/internal/models"
+	"github.com/pt-cc/gocron/internal/modules/logger"
+	"github.com/pt-cc/gocron/internal/modules/utils"
+	"github.com/pt-cc/gocron/internal/routers/base"
 	macaron "gopkg.in/macaron.v1"
 )
 

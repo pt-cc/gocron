@@ -1,5 +1,5 @@
 // Command gocron
-//go:generate statik -src=../../web/public -dest=../../internal -f
+//go:generate go run github.com/rakyll/statik -src=../../web/public -dest=../../internal -f
 
 package main
 
@@ -10,18 +10,18 @@ import (
 
 	macaron "gopkg.in/macaron.v1"
 
-	"github.com/ouqiang/gocron/internal/models"
-	"github.com/ouqiang/gocron/internal/modules/app"
-	"github.com/ouqiang/gocron/internal/modules/logger"
-	"github.com/ouqiang/gocron/internal/modules/setting"
-	"github.com/ouqiang/gocron/internal/routers"
-	"github.com/ouqiang/gocron/internal/service"
 	"github.com/ouqiang/goutil"
+	"github.com/pt-cc/gocron/internal/models"
+	"github.com/pt-cc/gocron/internal/modules/app"
+	"github.com/pt-cc/gocron/internal/modules/logger"
+	"github.com/pt-cc/gocron/internal/modules/setting"
+	"github.com/pt-cc/gocron/internal/routers"
+	"github.com/pt-cc/gocron/internal/service"
 	"github.com/urfave/cli"
 )
 
 var (
-	AppVersion           = "1.5"
+	AppVersion           = "1.6"
 	BuildDate, GitCommit string
 )
 

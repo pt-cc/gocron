@@ -6,7 +6,7 @@ import (
 	"strconv"
 
 	"github.com/go-xorm/xorm"
-	"github.com/ouqiang/gocron/internal/modules/logger"
+	"github.com/pt-cc/gocron/internal/modules/logger"
 )
 
 type Migration struct{}
@@ -43,13 +43,14 @@ func (migration *Migration) Upgrade(oldVersionId int) {
 		return
 	}
 
-	versionIds := []int{110, 122, 130, 140, 150}
+	versionIds := []int{110, 122, 130, 140, 150, 160}
 	upgradeFuncs := []func(*xorm.Session) error{
 		migration.upgradeFor110,
 		migration.upgradeFor122,
 		migration.upgradeFor130,
 		migration.upgradeFor140,
 		migration.upgradeFor150,
+		migration.upgradeFor160,
 	}
 
 	startIndex := -1
@@ -232,6 +233,36 @@ func (m *Migration) upgradeFor150(session *xorm.Session) error {
 	}
 
 	logger.Info("已升级到v1.5\n")
+
+	return nil
+}
+
+// 升级到v1.6版本
+// command字段扩展为TEXT, 解决长命令(如带teams webhook地址的curl命令)被截断问题
+func (m *Migration) upgradeFor160(session *xorm.Session) error {
+	logger.Info("开始升级到v1.6")
+
+	taskTableName := TablePrefix + "task"
+	taskLogTableName := TablePrefix + "task_log"
+	var sqls []string
+	if Db.DriverName() == "postgres" {
+		sqls = []string{
+			fmt.Sprintf("ALTER TABLE %s ALTER COLUMN command TYPE TEXT", taskTableName),
+			fmt.Sprintf("ALTER TABLE %s ALTER COLUMN command TYPE TEXT", taskLogTableName),
+		}
+	} else {
+		sqls = []string{
+			fmt.Sprintf("ALTER TABLE %s MODIFY COLUMN command TEXT NOT NULL", taskTableName),
+			fmt.Sprintf("ALTER TABLE %s MODIFY COLUMN command TEXT NOT NULL", taskLogTableName),
+		}
+	}
+	for _, sql := range sqls {
+		if _, err := session.Exec(sql); err != nil {
+			return err
+		}
+	}
+
+	logger.Info("已升级到v1.6\n")
 
 	return nil
 }

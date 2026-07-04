@@ -11,20 +11,20 @@ import (
 	"github.com/go-macaron/binding"
 	"github.com/go-macaron/gzip"
 	"github.com/go-macaron/toolbox"
-	"github.com/ouqiang/gocron/internal/modules/app"
-	"github.com/ouqiang/gocron/internal/modules/logger"
-	"github.com/ouqiang/gocron/internal/modules/utils"
-	"github.com/ouqiang/gocron/internal/routers/host"
-	"github.com/ouqiang/gocron/internal/routers/install"
-	"github.com/ouqiang/gocron/internal/routers/loginlog"
-	"github.com/ouqiang/gocron/internal/routers/manage"
-	"github.com/ouqiang/gocron/internal/routers/task"
-	"github.com/ouqiang/gocron/internal/routers/tasklog"
-	"github.com/ouqiang/gocron/internal/routers/user"
+	"github.com/pt-cc/gocron/internal/modules/app"
+	"github.com/pt-cc/gocron/internal/modules/logger"
+	"github.com/pt-cc/gocron/internal/modules/utils"
+	"github.com/pt-cc/gocron/internal/routers/host"
+	"github.com/pt-cc/gocron/internal/routers/install"
+	"github.com/pt-cc/gocron/internal/routers/loginlog"
+	"github.com/pt-cc/gocron/internal/routers/manage"
+	"github.com/pt-cc/gocron/internal/routers/task"
+	"github.com/pt-cc/gocron/internal/routers/tasklog"
+	"github.com/pt-cc/gocron/internal/routers/user"
 	"github.com/rakyll/statik/fs"
 	"gopkg.in/macaron.v1"
 
-	_ "github.com/ouqiang/gocron/internal/statik"
+	_ "github.com/pt-cc/gocron/internal/statik"
 )
 
 const (
@@ -74,6 +74,7 @@ func Register(m *macaron.Macaron) {
 		m.Post("/store", binding.Bind(user.UserForm{}), user.Store)
 		m.Post("/remove/:id", user.Remove)
 		m.Post("/login", user.ValidateLogin)
+		m.Get("/auth-setting", user.AuthSetting)
 		m.Post("/enable/:id", user.Enable)
 		m.Post("/disable/:id", user.Disable)
 		m.Post("/editMyPassword", user.UpdateMyPassword)
@@ -215,6 +216,11 @@ func userAuth(ctx *macaron.Context) {
 	if !app.Installed {
 		return
 	}
+	// 登录认证已关闭, 以管理员身份访问
+	if !app.Setting.AuthEnabled {
+		user.SetGuestAdmin(ctx)
+		return
+	}
 	user.RestoreToken(ctx)
 	if user.IsLogin(ctx) {
 		return
@@ -223,7 +229,7 @@ func userAuth(ctx *macaron.Context) {
 	if strings.HasPrefix(uri, "/v1") {
 		return
 	}
-	excludePaths := []string{"", "/user/login", "/install/status"}
+	excludePaths := []string{"", "/user/login", "/user/auth-setting", "/install/status"}
 	for _, path := range excludePaths {
 		if uri == path {
 			return
@@ -256,6 +262,7 @@ func urlAuth(ctx *macaron.Context) {
 		"/host",
 		"/host/all",
 		"/user/login",
+		"/user/auth-setting",
 		"/user/editMyPassword",
 	}
 	for _, path := range allowPaths {

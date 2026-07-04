@@ -17,6 +17,10 @@ export default {
     httpClient.post('/user/login', {username, password}, callback)
   },
 
+  authSetting (callback) {
+    httpClient.get('/user/auth-setting', {}, callback)
+  },
+
   enable (id, callback) {
     httpClient.post(`/user/enable/${id}`, {}, callback)
   },

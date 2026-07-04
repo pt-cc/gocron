@@ -15,7 +15,7 @@ type TaskLog struct {
 	Name       string       `json:"name" xorm:"varchar(32) notnull"`                  // 任务名称
 	Spec       string       `json:"spec" xorm:"varchar(64) notnull"`                  // crontab
 	Protocol   TaskProtocol `json:"protocol" xorm:"tinyint notnull index"`            // 协议 1:http 2:RPC
-	Command    string       `json:"command" xorm:"varchar(256) notnull"`              // URL地址或shell命令
+	Command    string       `json:"command" xorm:"text notnull"`                      // URL地址或shell命令
 	Timeout    int          `json:"timeout" xorm:"mediumint notnull default 0"`       // 任务执行超时时间(单位秒),0不限制
 	RetryTimes int8         `json:"retry_times" xorm:"tinyint notnull default 0"`     // 任务重试次数
 	Hostname   string       `json:"hostname" xorm:"varchar(128) notnull default '' "` // RPC主机名，逗号分隔
@@ -63,7 +63,12 @@ func (taskLog *TaskLog) List(params CommonMap) ([]TaskLog, error) {
 
 // 清空表
 func (taskLog *TaskLog) Clear() (int64, error) {
-	return Db.Where("1=1").Delete(taskLog)
+	result, err := Db.Exec("DELETE FROM " + TablePrefix + "task_log")
+	if err != nil {
+		return 0, err
+	}
+
+	return result.RowsAffected()
 }
 
 // 删除N个月前的日志

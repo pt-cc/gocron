@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import Router from 'vue-router'
 import store from '../store/index'
+import userService from '../api/user'
 import NotFound from '../components/common/notFound'
 
 import TaskList from '../pages/task/list'
@@ -155,29 +156,46 @@ const router = new Router({
   ]
 })
 
+function goLogin (to, next) {
+  next({
+    path: '/user/login',
+    query: {redirect: to.fullPath}
+  })
+}
+
 router.beforeEach((to, from, next) => {
   if (to.meta.noLogin) {
     next()
     return
   }
-  if (store.getters.user.token) {
+  if (store.getters.user.token || store.getters.authEnabled === false) {
     if ((store.getters.user.isAdmin || to.meta.noNeedAdmin)) {
       next()
       return
     }
-    if (!store.getters.user.isAdmin) {
-      next(
-        {
-          path: '/404.html'
-        }
-      )
-      return
-    }
+    next(
+      {
+        path: '/404.html'
+      }
+    )
+    return
   }
 
-  next({
-    path: '/user/login',
-    query: {redirect: to.fullPath}
+  if (store.getters.authEnabled === true) {
+    goLogin(to, next)
+    return
+  }
+
+  // 尚未获取登录认证开关配置, 从服务端获取
+  userService.authSetting((data) => {
+    store.commit('setAuthEnabled', data.auth_enabled)
+    if (data.auth_enabled) {
+      goLogin(to, next)
+    } else {
+      // 登录认证已关闭, 以虚拟管理员身份访问
+      store.commit('setVirtualAdmin')
+      next()
+    }
   })
 })
 

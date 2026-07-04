@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dgrijalva/jwt-go"
-	"github.com/ouqiang/gocron/internal/models"
-	"github.com/ouqiang/gocron/internal/modules/app"
-	"github.com/ouqiang/gocron/internal/modules/logger"
-	"github.com/ouqiang/gocron/internal/modules/utils"
-	"github.com/ouqiang/gocron/internal/routers/base"
+	jwt "github.com/golang-jwt/jwt/v4"
+	"github.com/pt-cc/gocron/internal/models"
+	"github.com/pt-cc/gocron/internal/modules/app"
+	"github.com/pt-cc/gocron/internal/modules/logger"
+	"github.com/pt-cc/gocron/internal/modules/utils"
+	"github.com/pt-cc/gocron/internal/routers/base"
 	"gopkg.in/macaron.v1"
 )
 
@@ -252,6 +252,26 @@ func ValidateLogin(ctx *macaron.Context) string {
 		"username": userModel.Name,
 		"is_admin": userModel.IsAdmin,
 	})
+}
+
+// AuthSetting 获取登录认证开关配置
+func AuthSetting(ctx *macaron.Context) string {
+	json := utils.JsonResponse{}
+	authEnabled := true
+	if app.Installed && app.Setting != nil {
+		authEnabled = app.Setting.AuthEnabled
+	}
+
+	return json.Success(utils.SuccessContent, map[string]interface{}{
+		"auth_enabled": authEnabled,
+	})
+}
+
+// SetGuestAdmin 登录认证关闭时, 以管理员身份访问
+func SetGuestAdmin(ctx *macaron.Context) {
+	ctx.Data["uid"] = 1
+	ctx.Data["username"] = "admin"
+	ctx.Data["is_admin"] = 1
 }
 
 // Username 获取session中的用户名

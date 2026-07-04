@@ -10,11 +10,11 @@ import (
 	"github.com/go-macaron/binding"
 	"github.com/go-sql-driver/mysql"
 	"github.com/lib/pq"
-	"github.com/ouqiang/gocron/internal/models"
-	"github.com/ouqiang/gocron/internal/modules/app"
-	"github.com/ouqiang/gocron/internal/modules/setting"
-	"github.com/ouqiang/gocron/internal/modules/utils"
-	"github.com/ouqiang/gocron/internal/service"
+	"github.com/pt-cc/gocron/internal/models"
+	"github.com/pt-cc/gocron/internal/modules/app"
+	"github.com/pt-cc/gocron/internal/modules/setting"
+	"github.com/pt-cc/gocron/internal/modules/utils"
+	"github.com/pt-cc/gocron/internal/service"
 )
 
 // 系统安装
@@ -117,6 +117,7 @@ func writeConfig(form InstallForm) error {
 		"enable_tls", "false",
 		"concurrency.queue", "500",
 		"auth_secret", utils.RandAuthToken(),
+		"auth_enabled", "true",
 		"ca_file", "",
 		"cert_file", "",
 		"key_file", "",

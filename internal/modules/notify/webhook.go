@@ -4,10 +4,10 @@ import (
 	"html"
 	"time"
 
-	"github.com/ouqiang/gocron/internal/models"
-	"github.com/ouqiang/gocron/internal/modules/httpclient"
-	"github.com/ouqiang/gocron/internal/modules/logger"
-	"github.com/ouqiang/gocron/internal/modules/utils"
+	"github.com/pt-cc/gocron/internal/models"
+	"github.com/pt-cc/gocron/internal/modules/httpclient"
+	"github.com/pt-cc/gocron/internal/modules/logger"
+	"github.com/pt-cc/gocron/internal/modules/utils"
 )
 
 type WebHook struct{}
@@ -38,7 +38,7 @@ func (webHook *WebHook) send(msg Message, url string) {
 	i := 0
 	for i < maxTimes {
 		resp := httpclient.PostJson(url, content, timeout)
-		if resp.StatusCode == 200 {
+		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
 			break
 		}
 		i += 1

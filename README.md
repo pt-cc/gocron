@@ -1,12 +1,17 @@
 # gocron - 定时任务管理系统
-[![Downloads](https://img.shields.io/github/downloads/ouqiang/gocron/total.svg)](https://github.com/ouqiang/gocron/releases)
-[![license](https://img.shields.io/github/license/mashape/apistatus.svg?maxAge=2592000)](https://github.com/ouqiang/gocron/blob/master/LICENSE)
-[![Release](https://img.shields.io/github/release/ouqiang/gocron.svg?label=Release)](https://github.com/ouqiang/gocron/releases)
+[![license](https://img.shields.io/github/license/mashape/apistatus.svg?maxAge=2592000)](https://github.com/pt-cc/gocron/blob/master/LICENSE)
 
 # 项目简介
-使用Go语言开发的轻量级定时任务集中调度和管理系统, 用于替代Linux-crontab [查看文档](https://github.com/ouqiang/gocron/wiki)
+使用Go语言开发的轻量级定时任务集中调度和管理系统, 用于替代Linux-crontab
 
-原有的延时任务拆分为独立项目[延迟队列](https://github.com/ouqiang/delay-queue)  
+本项目基于 [ouqiang/gocron](https://github.com/ouqiang/gocron)(原项目已停止维护)重新构建, 主要改进:
+
+* 升级到新版Golang(Go 1.24+, grpc/jwt等依赖同步升级)
+* 新增登录认证开关 `auth_enabled`, 可关闭登录认证直接访问
+* 全新设计的登录页面
+* 修复shell命令过长(如curl调用teams webhook)被截断导致执行失败的问题, command字段扩展为TEXT
+* 修复清空任务日志失败的问题
+* HTTP任务及webhook通知兼容2xx状态码(teams webhook成功时返回202)
 
 ## 功能特性
 * Web界面管理定时任务
@@ -36,9 +41,7 @@
 
 
 ## 下载
-[releases](https://github.com/ouqiang/gocron/releases)  
-
-[版本升级](https://github.com/ouqiang/gocron/wiki/版本升级)
+[releases](https://github.com/pt-cc/gocron/releases)
 
 ## 安装
 
@@ -56,13 +59,25 @@
 
 ### 源码安装
 
-- 安装Go 1.11+
-- `go get -d github.com/ouqiang/gocron`
-- `export GO111MODULE=on` 
+- 安装Go 1.24+, Node.js 16+
+- `git clone https://github.com/pt-cc/gocron.git`
+- 编译前端并打包进二进制 `make install-vue && make build-vue && make statik`
 - 编译 `make`
 - 启动
     * gocron `./bin/gocron web`
     * gocron-node `./bin/gocron-node`
+
+### 配置文件 conf/app.ini
+
+安装完成后可修改的常用配置:
+
+| 配置项 | 说明 |
+| ------ | ---- |
+| `auth_enabled` | 登录认证开关, 默认`true`; 设为`false`后无需登录, 以管理员身份直接访问 |
+| `allow_ips` | 允许访问的IP列表, 逗号分隔, 为空不限制 |
+| `concurrency.queue` | 同时运行的任务数量上限 |
+
+修改配置后需重启gocron生效
 
 
 ### docker
@@ -80,7 +95,7 @@ docker run --name gocron --link mysql:db -p 5920:5920 -d ouqg/gocron
 
 ### 开发
 
-1. 安装Go1.9+, Node.js, Yarn
+1. 安装Go 1.24+, Node.js 16+
 2. 安装前端依赖 `make install-vue`
 3. 启动gocron, gocron-node `make run`
 4. 启动node server `make run-vue`, 访问地址 http://localhost:8080
@@ -133,9 +148,19 @@ docker run --name gocron --link mysql:db -p 5920:5920 -d ouqg/gocron
 * RPC框架 [gRPC](https://github.com/grpc/grpc)
 
 ## 反馈
-提交[issue](https://github.com/ouqiang/gocron/issues/new)
+提交[issue](https://github.com/pt-cc/gocron/issues/new)
 
 ## ChangeLog
+
+v1.6
+--------
+* 基于ouqiang/gocron重构, 模块更名为github.com/pt-cc/gocron
+* 升级Go 1.24+, 升级grpc至v1.8x, jwt库替换为golang-jwt/jwt
+* 新增登录认证开关auth_enabled
+* 全新登录页面
+* task/task_log表command字段扩展为TEXT, 支持长命令(teams webhook等)
+* 修复清空任务日志失败问题
+* HTTP任务与webhook/slack通知兼容2xx状态码
 
 v1.5
 --------
