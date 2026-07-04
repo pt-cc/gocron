@@ -72,6 +72,19 @@ func Index(ctx *macaron.Context) string {
 	})
 }
 
+// Tags 标签列表, 返回所有标签及对应任务数量
+func Tags(ctx *macaron.Context) string {
+	taskModel := new(models.Task)
+	tags, err := taskModel.TagList()
+	jsonResp := utils.JsonResponse{}
+	if err != nil {
+		logger.Error(err)
+		return jsonResp.CommonFailure(utils.FailureContent, err)
+	}
+
+	return jsonResp.Success(utils.SuccessContent, tags)
+}
+
 // Detail 任务详情
 func Detail(ctx *macaron.Context) string {
 	id := ctx.ParamsInt(":id")
@@ -286,6 +299,7 @@ func parseQueryParams(ctx *macaron.Context) models.CommonMap {
 	params["Name"] = ctx.QueryTrim("name")
 	params["Protocol"] = ctx.QueryInt("protocol")
 	params["Tag"] = ctx.QueryTrim("tag")
+	params["NoTag"] = ctx.QueryTrim("no_tag") == "1"
 	status := ctx.QueryInt("status")
 	if status >= 0 {
 		status -= 1

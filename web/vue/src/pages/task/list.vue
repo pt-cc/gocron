@@ -10,9 +10,6 @@
         <el-form-item label="任务名称">
           <el-input v-model.trim="searchParams.name"></el-input>
         </el-form-item>
-        <el-form-item label="标签">
-          <el-input v-model.trim="searchParams.tag"></el-input>
-        </el-form-item>
       </el-row>
       <el-row>
         <el-form-item label="执行方式">
@@ -53,6 +50,31 @@
         </el-form-item>
       </el-row>
     </el-form>
+    <el-row class="tag-bar" v-if="tags.length > 0">
+      <span class="tag-bar-label">标签:</span>
+      <el-tag
+        class="tag-chip"
+        :effect="activeTag === null ? 'dark' : 'plain'"
+        @click.native="filterByTag(null)">
+        全部 ({{tagTotal}})
+      </el-tag>
+      <el-tag
+        v-for="item in namedTags"
+        :key="item.tag"
+        class="tag-chip"
+        :effect="activeTag === item.tag ? 'dark' : 'plain'"
+        @click.native="filterByTag(item.tag)">
+        {{item.tag}} ({{item.count}})
+      </el-tag>
+      <el-tag
+        v-if="untaggedCount > 0"
+        class="tag-chip"
+        type="info"
+        :effect="activeTag === '' ? 'dark' : 'plain'"
+        @click.native="filterByTag('')">
+        未分类 ({{untaggedCount}})
+      </el-tag>
+    </el-row>
     <el-row type="flex" justify="end">
       <el-col :span="2">
         <el-button type="primary" @click="toEdit(null)" v-if="this.$store.getters.user.isAdmin">新增</el-button>
@@ -194,6 +216,8 @@ export default {
     return {
       tasks: [],
       hosts: [],
+      tags: [],
+      activeTag: null,
       taskTotal: 0,
       searchParams: {
         page_size: 20,
@@ -202,6 +226,7 @@ export default {
         protocol: '',
         name: '',
         tag: '',
+        no_tag: '',
         host_id: '',
         status: ''
       },
@@ -236,6 +261,19 @@ export default {
     }
 
     this.search()
+    this.loadTags()
+  },
+  computed: {
+    namedTags () {
+      return this.tags.filter(item => item.tag !== '')
+    },
+    untaggedCount () {
+      const untagged = this.tags.find(item => item.tag === '')
+      return untagged ? untagged.count : 0
+    },
+    tagTotal () {
+      return this.tags.reduce((total, item) => total + item.count, 0)
+    }
   },
   filters: {
     formatLevel (value) {
@@ -298,6 +336,27 @@ export default {
         }
       })
     },
+    loadTags () {
+      taskService.tags((data) => {
+        this.tags = data || []
+      })
+    },
+    // tag: null-全部 ''-未分类 其他-具体标签
+    filterByTag (tag) {
+      this.activeTag = tag
+      this.searchParams.page = 1
+      if (tag === null) {
+        this.searchParams.tag = ''
+        this.searchParams.no_tag = ''
+      } else if (tag === '') {
+        this.searchParams.tag = ''
+        this.searchParams.no_tag = '1'
+      } else {
+        this.searchParams.tag = tag
+        this.searchParams.no_tag = ''
+      }
+      this.search()
+    },
     runTask (item) {
       this.$appConfirm(() => {
         taskService.run(item.id, () => {
@@ -308,6 +367,7 @@ export default {
     remove (item) {
       this.$appConfirm(() => {
         taskService.remove(item.id, () => {
+          this.loadTags()
           this.refresh()
         })
       })
@@ -316,6 +376,7 @@ export default {
       this.$router.push(`/task/log?task_id=${item.id}`)
     },
     refresh () {
+      this.loadTags()
       this.search(() => {
         this.$message.success('刷新成功')
       })
@@ -333,6 +394,21 @@ export default {
 }
 </script>
 <style scoped>
+  .tag-bar {
+    margin-bottom: 15px;
+    line-height: 32px;
+  }
+  .tag-bar-label {
+    margin-right: 8px;
+    color: #606266;
+    font-size: 14px;
+  }
+  .tag-chip {
+    margin-right: 8px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
   .demo-table-expand {
     font-size: 0;
   }

@@ -29,6 +29,11 @@ export default {
     httpClient.post('/task/store', data, callback)
   },
 
+  // 标签列表(含各标签任务数量)
+  tags (callback) {
+    httpClient.get('/task/tags', {}, callback)
+  },
+
   remove (id, callback) {
     httpClient.post(`/task/remove/${id}`, {}, callback)
   },

@@ -12,7 +12,21 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="标签">
-              <el-input v-model.trim="form.tag" placeholder="通过标签将任务分组"></el-input>
+              <el-select
+                v-model="form.tag"
+                style="width: 100%"
+                filterable
+                allow-create
+                default-first-option
+                clearable
+                placeholder="选择已有标签或输入新标签, 将任务分组">
+                <el-option
+                  v-for="item in existingTags"
+                  :key="item.tag"
+                  :label="`${item.tag} (${item.count})`"
+                  :value="item.tag">
+                </el-option>
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -262,6 +276,7 @@ export default {
   name: 'task-edit',
   data () {
     return {
+      existingTags: [],
       form: {
         id: '',
         name: '',
@@ -409,6 +424,10 @@ export default {
   components: {taskSidebar},
   created () {
     const id = this.$route.params.id
+
+    taskService.tags((data) => {
+      this.existingTags = (data || []).filter(item => item.tag !== '')
+    })
 
     taskService.detail(id, (taskData, hosts) => {
       if (id && !taskData) {

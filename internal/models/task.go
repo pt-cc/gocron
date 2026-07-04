@@ -2,6 +2,7 @@ package models
 
 import (
 	"errors"
+	"sort"
 	"strings"
 	"time"
 
@@ -208,6 +209,36 @@ func (task *Task) List(params CommonMap) ([]Task, error) {
 	return task.setHostsForTasks(list)
 }
 
+// 标签及对应的任务数量
+type TaskTagCount struct {
+	Tag   string `json:"tag"`
+	Count int    `json:"count"`
+}
+
+// TagList 获取所有标签及对应的任务数量, 按标签名排序
+func (task *Task) TagList() ([]TaskTagCount, error) {
+	tasks := make([]Task, 0)
+	err := Db.Cols("tag").Find(&tasks)
+	if err != nil {
+		return nil, err
+	}
+	counts := make(map[string]int)
+	for _, item := range tasks {
+		counts[item.Tag]++
+	}
+	tags := make([]string, 0, len(counts))
+	for tag := range counts {
+		tags = append(tags, tag)
+	}
+	sort.Strings(tags)
+	list := make([]TaskTagCount, 0, len(tags))
+	for _, tag := range tags {
+		list = append(list, TaskTagCount{Tag: tag, Count: counts[tag]})
+	}
+
+	return list, nil
+}
+
 // 获取依赖任务列表
 func (task *Task) GetDependencyTaskList(ids string) ([]Task, error) {
 	list := make([]Task, 0)
@@ -272,5 +303,11 @@ func (task *Task) parseWhere(session *xorm.Session, params CommonMap) {
 	tag, ok := params["Tag"]
 	if ok && tag.(string) != "" {
 		session.And("tag = ? ", tag)
+	}
+
+	// 筛选未设置标签的任务
+	noTag, ok := params["NoTag"]
+	if ok && noTag.(bool) {
+		session.And("tag = ''")
 	}
 }
